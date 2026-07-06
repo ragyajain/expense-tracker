@@ -14,6 +14,8 @@ import {
   Settings,
 } from "lucide-react";
 
+const API_URL = "https://expense-tracker-backend-dh28.onrender.com";
+
 const categoryConfig = {
   food: {
     icon: Utensils,
@@ -59,7 +61,7 @@ function App() {
   }, []);
 
   async function fetchExpenses() {
-    const res = await fetch("http://localhost:5000/api/expenses");
+    const res = await fetch(`${API_URL}/api/expenses`);
     const data = await res.json();
     setExpenses(data);
   }
@@ -67,7 +69,7 @@ function App() {
   async function fetchBudget() {
     const now = new Date();
     const res = await fetch(
-      `http://localhost:5000/api/budget/${now.getMonth()}/${now.getFullYear()}`,
+      `${API_URL}/api/budget/${now.getMonth()}/${now.getFullYear()}`,
     );
     const data = await res.json();
     setBudget(data.amount);
@@ -76,7 +78,7 @@ function App() {
   async function handleSetBudget(e) {
     e.preventDefault();
     const now = new Date();
-    await fetch("http://localhost:5000/api/budget", {
+    await fetch(`${API_URL}/api/budget`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -104,8 +106,8 @@ function App() {
     }
 
     const url = editingId
-      ? `http://localhost:5000/api/expenses/${editingId}`
-      : "http://localhost:5000/api/expenses";
+      ? `${API_URL}/api/expenses/${editingId}`
+      : `${API_URL}/api/expenses`;
     const method = editingId ? "PUT" : "POST";
 
     const res = await fetch(url, {
@@ -141,7 +143,7 @@ function App() {
   }
 
   async function confirmDelete(id) {
-    await fetch(`http://localhost:5000/api/expenses/${id}`, {
+    await fetch(`${API_URL}/api/expenses/${id}`, {
       method: "DELETE",
     });
     setDeleteConfirmId(null);
