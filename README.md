@@ -23,31 +23,12 @@ A full-stack expense tracking application to log, categorize, and manage daily s
 
 expense-app/
 ├── frontend/     # React app (UI)
+
 └── backend/      # Express API + MongoDB models
 
-## 🚀 Getting Started
+## 🚀 Live Application 
 
-### 1. Clone the repository
-git clone https://github.com/ragyajain/expense-tracker.git
-cd expense-app
-
-### 2. Backend setup
-cd backend
-npm install
-
-Create a `.env` file inside `backend/` with:
-MONGO_URI=your_mongodb_connection_string
-
-Start the server:
-npm run start
-Backend runs on `http://localhost:5000`
-
-### 3. Frontend setup
-Open a new terminal:
-cd frontend
-npm install
-npm run dev
-Frontend runs on `http://localhost:5173`
+Live link: https://expense-tracker-sigma-sandy-44.vercel.app/
 
 ## 🔌 API Endpoints
 
