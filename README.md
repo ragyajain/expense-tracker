@@ -22,7 +22,9 @@ A full-stack expense tracking application to log, categorize, and manage daily s
 ## 📁 Project Structure
 
 expense-app/
+
 ├── frontend/     # React app (UI)
+
 └── backend/      # Express API + MongoDB models
 
 ## 🚀 Getting Started
