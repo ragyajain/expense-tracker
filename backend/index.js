@@ -5,8 +5,12 @@ const express = require('express')
 const cors = require('cors')
 const mongoose = require('mongoose')
 require('dotenv').config()
-const Expense = require('./Expense')
-const Budget = require('./Budget')
+const bcrypt = require('bcryptjs')
+const jwt = require('jsonwebtoken')
+const User = require('./User.js')
+const authMiddlerware = require('./authMiddleware.js')
+const Expense = require('./Expense.js')
+const Budget = require('./Budget.js')
 
 const app = express()
 app.use(cors())
@@ -21,18 +25,65 @@ app.get('/', (req, res) => {
     res.send('Backend is running')
 })
 
-// Sab expenses laao (Read)
-app.get('/api/expenses', async (req, res) => {
-  const expenses = await Expense.find()
+//SignUp
+app.post('/api/signup', async(req, res) => {
+  try{
+    const {email, password} = req.body
+    const hashPass = await bcrypt.hash(password, 10)
+    const user = new User({email, password: hashPass})
+    await user.save()
+    res.json({message: "User created"})
+  } catch(err) {
+    res.status(400).json({
+      error: err.message
+    })
+  }
+})
+
+//Login
+app.post('/api/login', async(req, res) => {
+  try{
+    const {email, password} = req.body
+    const user = await User.findOne({email})
+    if(!user) {
+      return res.status(400).json({
+        error: "User not found"
+      })
+    }
+    const isMatch = await bcrypt.compare(password, user.password)
+    if(!isMatch) {
+      return res.status(400).json({
+        error: "Wrong password"
+      })
+    }
+    const token = jwt.sign({
+      id: user._id
+    }, process.env.JWT_SECRET, {
+      expiresIn: '7d'
+    })
+    res.json({token})
+  } catch(err) {
+    res.status(400).json({
+      error: err.message
+    })
+  }
+})
+
+// Sab expenses laao (Read) with auth
+app.get('/api/expenses', authMiddlerware, async (req, res) => {
+  const expenses = await Expense.find({
+    userId: req.userId
+  })
   res.json(expenses)
 })
 
 // Naya expense banao (Create)
-app.post('/api/expenses', async (req, res) => {
+app.post('/api/expenses', authMiddlerware, async (req, res) => {
   try {
     const newExpense = new Expense({
       amount: req.body.amount,
-      category: req.body.category
+      category: req.body.category,
+      userId: req.userId
     })
     const saved = await newExpense.save()
     res.json(saved)
@@ -42,13 +93,13 @@ app.post('/api/expenses', async (req, res) => {
 })
 
 // Expense delete karo (Delete)
-app.delete('/api/expenses/:id', async (req, res) => {
+app.delete('/api/expenses/:id', authMiddlerware, async (req, res) => {
   await Expense.findByIdAndDelete(req.params.id)
   res.json({ message: 'Deleted' })
 })
 
 // Expense update karo (Update)
-app.put('/api/expenses/:id', async (req, res) => {
+app.put('/api/expenses/:id', authMiddlerware, async (req, res) => {
   try {
     const updated = await Expense.findByIdAndUpdate(
       req.params.id,

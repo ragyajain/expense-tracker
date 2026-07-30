@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Login from './Login';
 import {
   Wallet,
   Utensils,
@@ -54,6 +55,7 @@ function App() {
   const [budget, setBudget] = useState(0); // current month ka budget
   const [budgetInput, setBudgetInput] = useState(""); // budget form ka temporary input
   const [showBudgetForm, setShowBudgetForm] = useState(false); // budget edit form dikh raha ya nahi
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'))
 
   useEffect(() => {
     fetchExpenses();
@@ -61,10 +63,14 @@ function App() {
   }, []);
 
   async function fetchExpenses() {
-    const res = await fetch(`${API_URL}/api/expenses`);
-    const data = await res.json();
-    setExpenses(data);
-  }
+  const token = localStorage.getItem('token')
+  const res = await fetch(`${API_URL}/api/expenses`, {
+    headers: { 
+      Authorization: `Bearer ${localStorage.getItem("token")}` }
+  })
+  const data = await res.json()
+  setExpenses(data)
+}
 
   async function fetchBudget() {
     const now = new Date();
@@ -80,7 +86,10 @@ function App() {
     const now = new Date();
     await fetch(`${API_URL}/api/budget`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      },
       body: JSON.stringify({
         month: now.getMonth(),
         year: now.getFullYear(),
@@ -90,6 +99,11 @@ function App() {
     setBudget(Number(budgetInput));
     setBudgetInput("");
     setShowBudgetForm(false);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    setIsLoggedIn(false)
   }
 
   async function handleSubmit(e) {
@@ -112,7 +126,10 @@ function App() {
 
     const res = await fetch(url, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      },
       body: JSON.stringify({ amount, category }),
     });
     const data = await res.json();
@@ -145,6 +162,9 @@ function App() {
   async function confirmDelete(id) {
     await fetch(`${API_URL}/api/expenses/${id}`, {
       method: "DELETE",
+      headers: { 
+        Authorization: `Bearer ${localStorage.getItem("token")}` 
+      }
     });
     setDeleteConfirmId(null);
     fetchExpenses();
@@ -178,6 +198,10 @@ function App() {
     return acc;
   }, {});
 
+  if (!isLoggedIn) {
+    return <Login onLogin={() => setIsLoggedIn(true)} />;
+  }
+
   return (
     <div className={darkMode ? "dark" : ""}>
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4 transition-colors">
@@ -200,6 +224,12 @@ function App() {
               ) : (
                 <Moon className="w-5 h-5" />
               )}
+            </button>
+            <button
+              onClick={handleLogout}
+              className="p-2 rounded-full bg-white dark:bg-slate-900 shadow-sm border border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-300 text-sm px-3"
+            >
+              Logout
             </button>
           </div>
           <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">
