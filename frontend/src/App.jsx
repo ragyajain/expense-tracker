@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Login from './Login';
+import Login from "./Login";
 import {
   Wallet,
   Utensils,
@@ -55,7 +55,7 @@ function App() {
   const [budget, setBudget] = useState(0); // current month ka budget
   const [budgetInput, setBudgetInput] = useState(""); // budget form ka temporary input
   const [showBudgetForm, setShowBudgetForm] = useState(false); // budget edit form dikh raha ya nahi
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'))
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
 
   useEffect(() => {
     fetchExpenses();
@@ -63,19 +63,25 @@ function App() {
   }, []);
 
   async function fetchExpenses() {
-  const token = localStorage.getItem('token')
-  const res = await fetch(`${API_URL}/api/expenses`, {
-    headers: { 
-      Authorization: `Bearer ${localStorage.getItem("token")}` }
-  })
-  const data = await res.json()
-  setExpenses(data)
-}
+    const res = await fetch(`${API_URL}/api/expenses`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    });
+    const data = await res.json();
+
+    if (Array.isArray(data)) {
+      setExpenses(data);
+    } else {
+      console.log("Error fetching expenses:", data);
+      setExpenses([]);
+    }
+  }
 
   async function fetchBudget() {
     const now = new Date();
     const res = await fetch(
-      `${API_URL}/api/budget/${now.getMonth()}/${now.getFullYear()}`,
+      `${API_URL}/api/budget/${now.getMonth()}/${now.getFullYear()}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}`}
+      },
     );
     const data = await res.json();
     setBudget(data.amount);
@@ -86,9 +92,9 @@ function App() {
     const now = new Date();
     await fetch(`${API_URL}/api/budget`, {
       method: "POST",
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({
         month: now.getMonth(),
@@ -102,8 +108,8 @@ function App() {
   }
 
   function handleLogout() {
-    localStorage.removeItem('token')
-    setIsLoggedIn(false)
+    localStorage.removeItem("token");
+    setIsLoggedIn(false);
   }
 
   async function handleSubmit(e) {
@@ -126,9 +132,9 @@ function App() {
 
     const res = await fetch(url, {
       method,
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({ amount, category }),
     });
@@ -162,9 +168,9 @@ function App() {
   async function confirmDelete(id) {
     await fetch(`${API_URL}/api/expenses/${id}`, {
       method: "DELETE",
-      headers: { 
-        Authorization: `Bearer ${localStorage.getItem("token")}` 
-      }
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
     });
     setDeleteConfirmId(null);
     fetchExpenses();

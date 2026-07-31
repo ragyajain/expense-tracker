@@ -113,28 +113,28 @@ app.put('/api/expenses/:id', authMiddlerware, async (req, res) => {
 })
 
 // Current month ka budget lao
-app.get('/api/budget/:month/:year', async (req, res) => {
+app.get('/api/budget/:month/:year', authMiddlerware, async (req, res) => {
   const month = Number(req.params.month)
   const year = Number(req.params.year)
-  const budget = await Budget.findOne({ month, year })
+  const budget = await Budget.findOne({ month, year, userId: req.userId })
   res.json(budget || { amount: 0 })
 })
 
 // Budget set/update karo
-app.post('/api/budget', async (req, res) => {
+app.post('/api/budget', authMiddlerware, async (req, res) => {
   try {
     const month = Number(req.body.month)
     const year = Number(req.body.year)
     const amount = Number(req.body.amount)
 
-    const existing = await Budget.findOne({ month, year })
+    const existing = await Budget.findOne({ month, year, userId: req.userId })
 
     if (existing) {
       existing.amount = amount
       await existing.save()
       res.json(existing)
     } else {
-      const newBudget = new Budget({ month, year, amount })
+      const newBudget = new Budget({ month, year, amount, userId: req.userId })
       await newBudget.save()
       res.json(newBudget)
     }
