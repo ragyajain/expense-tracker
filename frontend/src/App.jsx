@@ -112,6 +112,12 @@ function App() {
     setIsLoggedIn(false);
   }
 
+  function handleLoginSuccess() {
+    setIsLoggedIn(true)
+    fetchExpenses()
+    fetchBudget()
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -205,7 +211,7 @@ function App() {
   }, {});
 
   if (!isLoggedIn) {
-    return <Login onLogin={() => setIsLoggedIn(true)} />;
+    return <Login onLogin={handleLoginSuccess} />
   }
 
   return (
